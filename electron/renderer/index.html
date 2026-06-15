@@ -100,8 +100,8 @@
             <div class="header">
                 <h1 id="pageTitle">Blog Posts</h1>
                 <div>
-                    <button class="btn btn-primary" id="syncBtn">🔄 Sync</button>
-                    <button class="btn btn-success" id="publishBtn">🚀 Publish</button>
+                    <button class="btn btn-outline" id="syncBtn">🔄 Sync</button>
+                    <button class="btn btn-primary" id="newPostBtn">+ New Post</button>
                 </div>
             </div>
             
@@ -111,6 +111,7 @@
                 <div class="editor-field">
                     <label>Title</label>
                     <input type="text" id="postTitle" placeholder="Post title">
+                    <button class="btn btn-outline" id="viewOnGithubBtn" style="display:none" onclick="viewOnGithub()">🔗 View on GitHub</button>
                 </div>
                 <div class="editor-field">
                     <label>Date</label>
@@ -127,7 +128,8 @@
                 <div>
                     <button class="btn btn-primary" id="saveDraftBtn">💾 Save Draft</button>
                     <button class="btn btn-success" id="previewBtn">👁️ Preview</button>
-                    <button class="btn btn-danger" id="cancelEditBtn">Cancel</button>
+                    <button class="btn btn-danger" id="deletePostBtn" style="display:none">🗑️ Delete</button>
+                    <button class="btn btn-outline" id="cancelEditBtn">Cancel</button>
                 </div>
             </div>
         </main>

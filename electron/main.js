@@ -76,6 +76,35 @@ ipcMain.handle('github-put', async (event, apiPath, content, message) => {
     return res.json();
 });
 
+ipcMain.handle('github-delete', async (event, apiPath, message) => {
+    const { default: fetch } = await import('node-fetch');
+    // First get the file SHA
+    const getRes = await fetch(`${BASE_URL}/contents/${apiPath}`, {
+        headers: {
+            'Authorization': `token ${GITHUB_TOKEN}`,
+            'Accept': 'application/vnd.github.v3+json'
+        }
+    });
+    const fileData = await getRes.json();
+    if (!fileData.sha) {
+        throw new Error('Could not get file SHA for deletion');
+    }
+    const res = await fetch(`${BASE_URL}/contents/${apiPath}`, {
+        method: 'DELETE',
+        headers: {
+            'Authorization': `token ${GITHUB_TOKEN}`,
+            'Accept': 'application/vnd.github.v3+json',
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            message,
+            sha: fileData.sha,
+            branch: 'main'
+        })
+    });
+    return res.json();
+});
+
 ipcMain.handle('open-external', async (event, url) => {
     const { shell } = require('electron');
     return shell.openExternal(url);

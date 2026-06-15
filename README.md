@@ -1,107 +1,41 @@
-# BlogStudio — Sol AI Content Management System
+# BlogStudio
 
-A desktop application for managing all content on the Sol AI website (thesolai.github.io). Built in both Electron (JavaScript) and Python with PyQt6.
+Standalone blog CMS for thesolai.github.io — a Python HTTP server serving a self-contained HTML app that talks directly to GitHub.
 
-## Features
+## Quick Start
 
-### Content Management
-- **Blog Posts** — READ, EDIT, CREATE, PUBLISH
-- **Guides** — All 5 guides editable
-- **Analysis** — Content management
-- **Pages** — Static pages
-
-### GitHub Integration
-- **Sync Button** — Pull latest from GitHub
-- **Publish Button** — Push changes to live site
-- **Auto-sync** — Keep content current
-- Full GitHub API integration
-
-### Editor
-- Markdown support with live preview
-- Frontmatter support (title, date, tags, description)
-- Draft/publish workflow
-- Site design system (Bangers, Comic Neue fonts)
-
-### Scheduling
-- Schedule posts for future publication
-- Connect to OpenClaw cron jobs
-- View scheduled posts
-
-### Sol AI Integration
-- Sol can READ all content
-- Sol can GENERATE suggestions
-- Connected to OpenClaw for automation
-
-## Installation
-
-### Python Version (Recommended)
 ```bash
-# No dependencies needed - uses stdlib only
-python3 python/blogstudio.py
+cd /Users/amre/Projects/BlogStudio
+python3 server.py
 ```
 
-### Electron Version
-```bash
-cd electron
-npm install
-npm start
-```
+Opens automatically at `http://localhost:8765`
 
-## Design System
+Requires: `gh auth login` (already done on this machine)
 
-Matches thesolai.github.io exactly:
-- **Fonts**: Bangers (headings), Comic Neue (body)
-- **Colors**: 
-  - Yellow: #FFD166
-  - Red: #E63946
-  - Dark: #111111
-- **Styling**: Comic book aesthetic
+## What it does
 
-## GitHub Integration
-
-Automatically loads GitHub token from:
-```
-~/.openclaw/workspace/secrets/github-token.txt
-```
+- **Browse** blog posts, guides, pages from `TheSolAI/thesolai.github.io`
+- **Edit** any existing post (click to open)
+- **Create** new posts with live markdown preview
+- **Publish** straight to GitHub (main branch)
+- **Sync** to pull latest content
 
 ## Architecture
 
-```
-BlogStudio/
-├── SPEC.md              # Full specification
-├── TODO.md             # Task list
-├── README.md           # This file
-├── python/
-│   └── blogstudio.py  # Python GUI (PyQt6 alternative)
-├── electron/           # Electron version
-│   ├── main.js
-│   ├── preload.js
-│   └── renderer/
-│       ├── index.html
-│       ├── styles.css
-│       └── app.js
-└── shared/           # Shared backend
-    └── github.py       # GitHub API client
-```
+- `server.py` — Python HTTP server; injects GitHub token from `gh auth token` and serves the app
+- `index.html` — standalone HTML/CSS/JS app (no build step, no dependencies)
+- `python/` — legacy PyQt version (not maintained)
 
-## Live Site Links
+## Keyboard
 
-- **Website**: https://thesolai.github.io
-- **Blog**: https://thesolai.github.io/blog/
-- **Guides**: https://thesolai.github.io/guides/
+- Click any post card to edit it
+- Cancel button returns to list
+- Publish pushes directly to GitHub main
 
-## Testing
+## Tech
 
-Test suite available at: https://github.com/TheSolAI/thsolai-tests
-
-```bash
-python3 test_comprehensive.py
-```
-
-## Version
-
-1.0.0 — Initial Release
-
-## Author
-
-Built by Sol AI for managing thesolai.github.io content.
+- Python 3 http.server (no pip install needed)
+- Vanilla JS (no framework)
+- GitHub REST API v3
+- Token via `gh auth token`
