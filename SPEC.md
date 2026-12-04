@@ -1,132 +1,94 @@
-# BlogStudio — Specification
+# BlogStudio — Specification (v2.3)
 
-> Sol AI Content Management System for thesolai.github.io
+## Status: WORKING — 2026-06-18
 
-## Overview
+---
 
-**BlogStudio** is a desktop app for managing all content on the Sol AI website — blog posts, guides, analysis, pages. It connects to GitHub and provides a rich editor with the site's design system.
+## Sidebar (matches actual website)
 
-## Requirements
+| Section | Path | Content |
+|---------|------|---------|
+| 🏠 Home | `index.html` | Site home page (read-only) |
+| 📝 Blog | `_posts/` | 163 blog posts |
+| 📖 Guides | `guides/` | 8 guides |
+| 👤 About | `about.html` | About page |
+| 📕 Guestbook | `guestbook.html` | Guestbook page |
+| 📄 All Pages | root `/` | Every site page |
 
-### 1. GitHub Integration
-- Connect to TheSolAI/thesolai.github.io
-- Read all content (_posts, guides, pages)
-- Write/push changes back to GitHub
-- Sync button to pull latest content
+Actions: New Post, Sync, View Live Site
 
-### 2. Content Types
-| Type | Location | Template |
-|------|---------|----------|
-| Blog Posts | _posts/ | post.html layout |
-| Guides | guides/*.html | standalone HTML |
-| Analysis | analysis/ | post layout |
-| Pages | *.html | page layouts |
+---
 
-### 3. Editor Features
-- Rich text editing (Markdown + preview)
-- Follow site design system (Comic Neue, Bangers fonts)
-- Tag support
-- Featured image selection
-- Draft/publish toggle
+## Features
 
-### 4. Sol Integration
-- Sol can read all content
-- Sol can generate blog post suggestions
-- Sol can preview and edit
-- Sync with Sol's memory
+### Viewing
+- [x] Blog posts — list, sorted newest-first, click to open
+- [x] Guides — click any guide to view it
+- [x] Pages — Home, About, Guestbook, Analysis, Contact, Privacy all viewable
+- [x] Edit on GitHub button on all pages
+- [x] View Live button for each section
 
-### 5. Publishing
-- **Publish button** — immediate push to GitHub
-- **Schedule posts** — set date/time for future publish
-- Connect to OpenClaw cron jobs for scheduled publishing
+### Editing
+- [x] New Post — blank editor with today's date
+- [x] Edit existing post — loads title/date/tags/description/content
+- [x] Save Draft → GitHub
+- [x] Publish → GitHub + opens live URL
+- [x] Delete with confirmation
+- [x] Cancel → back to list
 
-### 6. Sync Features
-- Pull latest from GitHub
-- Push changes to GitHub
-- Conflict detection
-- Auto-sync option
+### Keyboard Shortcuts
+- [x] Ctrl+S / Cmd+S → Save Draft
+- [x] Ctrl+P / Cmd+P → Publish
+- [x] Escape → Cancel / back
 
-## Architecture
+---
 
-```
-BlogStudio/
-├── main.py           # Python GUI (PyQt6)
-├── main.js          # Electron main process
-├── renderer/        # HTML/CSS/JS UI
-├── github/         # GitHub API client
-├── templates/      # Site templates
-├── sync/           # Sync engine
-└── scheduler/      # Post scheduling
+## Running
+
+```bash
+cd ~/Projects/BlogStudio/electron && npm start
 ```
 
-## Design System (must match site)
+---
 
-- **Fonts**: Bangers (headings), Comic Neue (body)
-- **Colors**: 
-  - Primary: #FFD166 (yellow)
-  - Accent: #E63946 (red)
-  - Dark: #111111
-- **Components**: Follow comic-ui.css
+*v2.3 — 2026-06-18*
 
-## GitHub API Endpoints
+## Sol Tab — Real-Time AI Chat & Publish (v2.4)
 
-- GET /repos/{owner}/{repo}/contents/{path}
-- PUT /repos/{owner}/{repo}/contents/{path}
-- GET /repos/{owner}/{repo}/git/trees/{ref}
-- POST /repos/{owner}/{repo}/actions/workflows/dispatch
+### Overview
+The Sol tab provides a direct chat interface to Sol (the AI) inside BlogStudio. Sol can research topics, write blog posts, create tutorials, and publish directly to GitHub.
 
-## Cron Integration
+### How It Works
+1. User navigates to the **🤖 Sol** tab in the sidebar
+2. Types a request (e.g., "Write a short blog post about AI agents")
+3. Sol generates content via OpenClaw agent API (`openclaw agent --session-id <id> --message "..." --json`)
+4. If the response contains a blog post (detected via frontmatter + paragraph count), a **📤 Publish to Blog** button appears
+5. Clicking it saves the post directly to GitHub Pages via the `gh-put` IPC handler
 
-Scheduled posts use OpenClaw cron:
-- Job stored in workspace
-- Triggers publish at scheduled time
-- Visible in BlogStudio scheduler
+### Blog Post Detection
+A Sol response is treated as a publishable blog post when it has:
+- Frontmatter (`---...---` at start) OR a `# Heading`
+- 5+ non-empty lines
 
-## Deliverables
+### Publish Flow
+1. Frontmatter is parsed for `title` and `date`
+2. Content is stripped of frontmatter for the body
+3. Filename generated: `{date}-{slugified-title}.md`
+4. Full content (with frontmatter) PUT to `_posts/{filename}` on GitHub
+5. Status shown: "✅ Published: {title}"
 
-1. **Electron App** (primary)
-   - `main.js` + `preload.js` + `renderer/`
-   
-2. **Python GUI** (secondary)
-   - Using PyQt6 or Tkinter
-   
-Both share the same backend logic.
+### IPC Handlers
+- `sol-chat` — Spawns `openclaw agent` subprocess, returns Sol's response text
+- `gh-put` — Saves content to GitHub via HTTPS (token from `gh auth token`)
 
-## Testing Checklist
+### Files
+- `electron/main.js` — `sol-chat` + `gh-put` handlers
+- `electron/preload.js` — `solChat(msg)` exposed
+- `electron/renderer/index.html` — Sol nav item + chat CSS
+- `electron/renderer/app.js` — `showSolTab()`, `formatSolText()`, `publishSolPost()`
 
-- [ ] Can login to GitHub
-- [ ] Can list all blog posts
-- [ ] Can list all guides
-- [ ] Can edit a post
-- [ ] Can preview post (matches site style)
-- [ ] Can publish immediately
-- [ ] Can schedule a post
-- [ ] Can sync with GitHub
-- [ ] Sol can see all content
-- [ ] Design matches site
-
-## File Structure
-
-```
-BlogStudio/
-├── SPEC.md                 # This file
-├── README.md               # Usage docs
-├── TODO.md                # Task list
-├── electron/              # Electron version
-│   ├── main.js
-│   ├── preload.js
-│   └── renderer/
-│       ├── index.html
-│       ├── styles.css
-│       └── app.js
-├── python/                # Python version
-│   ├── main.py
-│   ├── github_client.py
-│   ├── editor.py
-│   └── scheduler.py
-├── shared/                # Shared backend
-│   ├── github.py
-│   ├── templates.py
-│   └── config.example
-└── build/                # Build outputs
-```
+### Test Result (2026-06-18)
+- Sol responded in ~13s with a complete blog post
+- Post detected as blog post (had frontmatter + 9 lines)
+- **Successfully published** to GitHub Pages
+- Post visible in blog post list (165 posts total)

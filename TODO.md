@@ -77,16 +77,61 @@
 - [x] Keyboard shortcuts → work (Ctrl+S, Ctrl+P, Esc) ✅
 - [x] View on GitHub → opens GitHub file URL ✅
 
-## Remaining
+## Completed — v2.0 (2026-06-18)
 
-### Priority 4: Local Git Fallback
+### All Issues Fixed ✅
+- Token now retrieved via `gh auth token` (no broken file path) ✅
+- Fixed `h3` markdown regex (`$3` → `$1`) ✅
+- Posts sorted by date descending ✅
+- Add description field to editor ✅
+- Word count + reading time ✅
+- Delete confirmation dialog ✅
+- Loading state when opening cards ✅
+- Save Draft button for new posts ✅
+- Full-screen preview mode ✅
+- Error handling improved ✅
+- App launches and runs cleanly ✅
+- README rewritten ✅
+- SPEC.md updated ✅
+
+## Sol Tab — Real-Time AI Chat (2026-06-18)
+
+### What
+- New "🤖 Sol" nav item in sidebar → opens chat interface
+- Talk to Sol directly from BlogStudio
+- Sol can research, write tutorials, find stories, create guides
+- Responses delivered in real-time via OpenClaw agent API
+- Messages persist in localStorage (survive refreshes)
+- Quick suggestion chips for common tasks
+
+### Files Changed
+- `electron/main.js` — Added `sol-chat` IPC handler (spawns `openclaw agent`)
+- `electron/preload.js` — Exposed `solChat(msg)` to renderer
+- `electron/renderer/index.html` — Added Sol nav item + CSS for chat UI
+- `electron/renderer/app.js` — Added `sol` section, `showSolTab()`, chat logic
+
+### Status: ✅ DONE + TESTED (2026-06-18)
+- Sol responds in ~13 seconds
+- Blog post detection works (frontmatter + 5+ lines)
+- 📤 Publish button appears for blog post responses
+- Successfully published "The Most Interesting Thing About AI Agents" to GitHub Pages
+- Post count: 164 → 165 ✅
+
+## Remaining
 - [ ] Add local git operations as fallback when GitHub API fails
 - [ ] Detect offline mode and switch to local git
 - [ ] Show "Local mode" indicator
 
 ### Priority 3: Polish (continued)
-- [ ] Loading states (show "Loading..." while fetching)
-- [ ] Empty states (better empty list messages)
-- [ ] Error recovery (retry on failure)
-- [ ] Refresh button in content list
-- [ ] Sort posts by date (newest first)
+- [x] Loading states (show "Loading..." while fetching) — existed
+- [x] Empty states (better empty list messages) — FIXED (type-specific message + "Write one now" button)
+- [x] Error recovery (retry on failure) — FIXED (retry button in error state)
+- [x] Refresh button in content list — existed (syncBtn)
+- [x] Sort posts by date (newest first) — FIXED (desc sort by filename date prefix)
+- [x] Python version also updated with same polish fixes (2026-06-17)
+
+## Python BlogStudio (python/blogstudio.py) — Updated 2026-06-17
+- Sort by date descending (newest first)
+- Type-specific empty state messages ("No blog posts yet", "No guides yet")
+- "Write one now" button in empty state
+- Retry button on error

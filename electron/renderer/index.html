@@ -3,140 +3,282 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BlogStudio — Sol AI Content Manager</title>
-    <meta property="og:site_name" content="Sol AI">
+    <title>BlogStudio — Sol AI</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-primary: #FDFBF7;
-            --bg-secondary: #F5F0E6;
-            --text-primary: #111111;
-            --text-secondary: #444444;
-            --text-muted: #888888;
-            --k-yellow: #FFD166;
-            --k-red: #E63946;
-            --k-ink: #111111;
-            --k-blue: #457B9D;
-            --k-white: #FFFFFF;
-            --k-green: #2A9D8F;
-            --k-stroke: 3px solid var(--k-ink);
-            --k-shadow: 5px 5px 0px var(--k-ink);
+            --bg: #FDFBF7;
+            --bg2: #F5F0E6;
+            --text: #111;
+            --text2: #444;
+            --muted: #888;
+            --yellow: #FFD166;
+            --red: #E63946;
+            --ink: #111;
+            --blue: #457B9D;
+            --white: #fff;
+            --green: #2A9D8F;
+            --stroke: 3px solid var(--ink);
+            --shadow: 5px 5px 0 var(--ink);
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Comic Neue', cursive; font-weight: 700; background: var(--bg-primary); color: var(--text-primary); }
+        body { font-family: 'Comic Neue', cursive; background: var(--bg); color: var(--text); min-height: 100vh; }
         h1, h2, h3 { font-family: 'Bangers', cursive; letter-spacing: 2px; text-transform: uppercase; }
-        
+
         .app { display: flex; min-height: 100vh; }
-        .sidebar { width: 260px; background: var(--k-yellow); border-right: var(--k-stroke); padding: 1rem; position: fixed; height: 100vh; overflow-y: auto; }
-        .main { flex: 1; margin-left: 260px; padding: 2rem; max-width: 900px; }
-        
-        .sidebar-logo { font-family: 'Bangers', cursive; font-size: 1.8rem; color: var(--k-ink); margin-bottom: 1.5rem; }
-        .sidebar-logo span { color: var(--k-red); }
+
+        /* Sidebar */
+        .sidebar { width: 240px; background: var(--yellow); border-right: var(--stroke); padding: 1.25rem 1rem; position: fixed; height: 100vh; overflow-y: auto; flex-shrink: 0; }
+        .sidebar-logo { font-family: 'Bangers', cursive; font-size: 1.6rem; margin-bottom: 0.25rem; }
+        .sidebar-logo span { color: var(--red); }
+        .sidebar-version { font-size: 0.6rem; color: var(--muted); font-family: monospace; margin-bottom: 1.5rem; }
         .nav-section { margin-bottom: 1.5rem; }
-        .nav-title { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.5rem; }
-        .nav-item { display: block; padding: 0.5rem 0.75rem; color: var(--k-ink); text-decoration: none; border: 2px solid transparent; margin-bottom: 0.25rem; cursor: pointer; }
-        .nav-item:hover { border: 2px solid var(--k-ink); background: var(--k-white); }
-        .nav-item.active { background: var(--k-ink); color: var(--k-white); }
-        
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: var(--k-stroke); }
+        .nav-section-title { font-size: 0.6rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.4rem; }
+        .nav-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.6rem; color: var(--ink); text-decoration: none; border: 2px solid transparent; margin-bottom: 0.2rem; cursor: pointer; font-size: 0.85rem; border-radius: 2px; transition: all 0.1s; }
+        .nav-item:hover { border-color: var(--ink); background: var(--white); }
+        .nav-item.active { background: var(--ink); color: var(--white); }
+        .nav-item .emoji { font-size: 1rem; flex-shrink: 0; }
+
+        /* Main */
+        .main { flex: 1; margin-left: 240px; padding: 2rem; max-width: 1000px; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: var(--stroke); flex-wrap: wrap; gap: 1rem; }
         .header h1 { font-size: 2rem; }
-        .btn { font-family: 'Bangers', cursive; padding: 0.5rem 1rem; border: var(--k-stroke); cursor: pointer; font-size: 0.9rem; letter-spacing: 1px; }
-        .btn-primary { background: var(--k-yellow); box-shadow: 3px 3px 0 var(--k-ink); }
-        .btn-primary:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--k-ink); }
-        .btn-success { background: var(--k-green); color: white; }
-        .btn-danger { background: var(--k-red); color: white; }
-        
-        .content-list { display: flex; flex-direction: column; gap: 1rem; }
-        .content-card { background: var(--k-white); border: var(--k-stroke); padding: 1.25rem; box-shadow: var(--k-shadow); cursor: pointer; }
-        .content-card:hover { transform: translate(-3px, -3px); box-shadow: 8px 8px 0 var(--k-ink); }
-        .content-card h3 { margin-bottom: 0.25rem; }
-        .content-meta { font-size: 0.75rem; color: var(--text-muted); }
-        
+        .header-actions { display: flex; gap: 0.5rem; }
+
+        /* Buttons */
+        .btn { font-family: 'Bangers', cursive; padding: 0.5rem 1rem; border: var(--stroke); cursor: pointer; font-size: 0.9rem; letter-spacing: 1px; background: var(--yellow); box-shadow: 3px 3px 0 var(--ink); transition: all 0.1s; display: inline-block; text-decoration: none; color: var(--ink); }
+        .btn:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); }
+        .btn-success { background: var(--green); color: white; }
+        .btn-danger { background: var(--red); color: white; }
+        .btn-outline { background: var(--white); }
+
+        /* Content List */
+        .content-list { display: flex; flex-direction: column; gap: 0.75rem; }
+        .content-card { background: var(--white); border: var(--stroke); padding: 1rem 1.25rem; box-shadow: var(--shadow); cursor: pointer; transition: all 0.1s; }
+        .content-card:hover { transform: translate(-3px, -3px); box-shadow: 8px 8px 0 var(--ink); }
+        .content-card h3 { font-size: 1rem; margin-bottom: 0.2rem; }
+        .content-card .meta { font-size: 0.7rem; color: var(--muted); }
+
+        /* Editor */
         .editor { display: none; }
         .editor.active { display: block; }
-        .editor-field { margin-bottom: 1.25rem; }
-        .editor-field label { display: block; font-weight: 700; font-size: 0.8rem; margin-bottom: 0.25rem; text-transform: uppercase; }
-        .editor-field input, .editor-field textarea { width: 100%; padding: 0.75rem; border: 2px solid var(--k-ink); font-family: inherit; font-size: 0.95rem; }
-        .editor-field input:focus, .editor-field textarea:focus { outline: none; border-color: var(--k-red); }
-        .editor-field textarea { min-height: 300px; font-family: 'Consolas', monospace; }
-        
-        .status { position: fixed; bottom: 1rem; right: 1rem; padding: 0.75rem 1rem; background: var(--k-ink); color: var(--k-white); font-size: 0.8rem; }
-        .status.success { background: var(--k-green); }
-        .status.error { background: var(--k-red); }
-        .loading, .empty { text-align: center; padding: 2rem; color: var(--text-muted); }
+        .editor-field { margin-bottom: 1rem; }
+        .editor-field label { display: block; font-weight: 700; font-size: 0.7rem; margin-bottom: 0.3rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text2); }
+        .editor-field input, .editor-field textarea { width: 100%; padding: 0.75rem; border: 2px solid var(--ink); font-family: inherit; font-size: 0.9rem; background: var(--white); }
+        .editor-field input:focus, .editor-field textarea:focus { outline: none; border-color: var(--red); }
+        .editor-field textarea { min-height: 280px; font-family: 'Consolas', 'Monaco', monospace; resize: vertical; line-height: 1.5; }
+        .editor-row { display: flex; gap: 1rem; }
+        .editor-row .editor-field { flex: 1; }
+        .editor-actions { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; align-items: center; }
+
+        /* Preview */
+        .preview { background: var(--bg2); border: 2px dashed var(--ink); padding: 1rem; margin-top: 0.5rem; max-height: 300px; overflow-y: auto; line-height: 1.7; font-size: 0.9rem; }
+        .preview h1 { font-size: 1.4rem; margin-bottom: 0.75rem; border-bottom: 2px solid var(--ink); padding-bottom: 0.4rem; }
+        .preview h2 { font-size: 1.1rem; margin: 0.75rem 0 0.4rem; }
+        .preview h3 { font-size: 0.95rem; margin: 0.5rem 0 0.3rem; }
+        .preview p { margin-bottom: 0.5rem; }
+        .preview code { background: #eee; padding: 0.1rem 0.3rem; font-family: Consolas, monospace; }
+        .preview pre { background: var(--ink); color: var(--white); padding: 0.75rem; overflow-x: auto; margin: 0.75rem 0; }
+        .preview pre code { background: none; padding: 0; }
+        .preview blockquote { border-left: 4px solid var(--red); padding-left: 0.75rem; color: var(--text2); margin: 0.75rem 0; }
+        .preview a { color: var(--blue); }
+        .preview ul { margin-left: 1.2rem; margin-bottom: 0.5rem; }
+        .preview li { margin-bottom: 0.2rem; }
+
+        /* Status / Toast */
+        .status { position: fixed; bottom: 1.5rem; right: 1.5rem; padding: 0.75rem 1.25rem; background: var(--ink); color: var(--white); font-size: 0.8rem; z-index: 200; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+        .status.visible { opacity: 1; }
+        .status.success { background: var(--green); }
+        .status.error { background: var(--red); }
+
+        /* States */
+        .loading, .empty, .error-state { text-align: center; padding: 3rem; color: var(--muted); }
+        .error-state { color: var(--red); }
+        .spinner { font-size: 2rem; animation: pulse 1s infinite; display: block; margin-bottom: 0.5rem; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+        /* Debug panel */
+        #debug-panel { display: none; }
+
+        /* HTML page viewer */
+        .html-viewer { background: var(--white); border: var(--stroke); padding: 2rem; box-shadow: var(--shadow); }
+        .html-viewer h2 { margin-bottom: 1rem; }
+        .html-viewer .html-content { font-size: 0.9rem; line-height: 1.7; max-height: 500px; overflow-y: auto; border: 2px solid var(--bg2); padding: 1rem; }
+        .html-viewer .actions { margin-top: 1rem; display: flex; gap: 0.5rem; }
+    
+        /* Sol Chat Tab */
+        .sol-container { display: flex; flex-direction: column; height: calc(100vh - 160px); max-height: 800px; }
+        .sol-messages { flex: 1; overflow-y: auto; padding: 1rem; background: var(--bg2); border: 2px solid var(--ink); display: flex; flex-direction: column; gap: 0.75rem; }
+        .sol-msg { padding: 0.75rem 1rem; border: 2px solid var(--ink); max-width: 80%; font-size: 0.9rem; line-height: 1.6; box-shadow: 3px 3px 0 var(--ink); }
+        .sol-msg.user { align-self: flex-end; background: var(--yellow); }
+        .sol-msg.sol { align-self: flex-start; background: var(--white); }
+        .sol-msg.system { align-self: center; background: var(--bg2); border: 2px dashed var(--muted); font-size: 0.8rem; color: var(--muted); max-width: 90%; text-align: center; box-shadow: none; }
+        .sol-msg .msg-role { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 0.3rem; font-weight: 700; }
+        .sol-msg.user .msg-role { color: #886600; }
+        .sol-msg.sol .msg-role { color: var(--blue); }
+        .sol-msg .msg-text { white-space: pre-wrap; word-break: break-word; }
+        .sol-msg .msg-text code { background: #eee; padding: 0.1rem 0.3rem; font-family: Consolas, monospace; font-size: 0.85em; }
+        .sol-msg .msg-text pre { background: var(--ink); color: var(--white); padding: 0.75rem; overflow-x: auto; margin: 0.5rem 0; }
+        .sol-msg .msg-text pre code { background: none; padding: 0; }
+        .sol-input-area { display: flex; gap: 0.5rem; padding: 1rem 0 0; align-items: flex-end; }
+        .sol-input-area textarea { flex: 1; padding: 0.75rem; border: 2px solid var(--ink); font-family: inherit; font-size: 0.9rem; resize: none; min-height: 60px; max-height: 200px; background: var(--white); }
+        .sol-input-area textarea:focus { outline: none; border-color: var(--blue); }
+        .sol-send-btn { padding: 0.75rem 1.5rem; background: var(--ink); color: var(--white); border: 2px solid var(--ink); font-family: 'Bangers', cursive; font-size: 1rem; letter-spacing: 1px; cursor: pointer; box-shadow: 3px 3px 0 var(--muted); transition: all 0.1s; }
+        .sol-send-btn:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--muted); }
+        .sol-send-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: 3px 3px 0 var(--muted); }
+        .sol-typing { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; color: var(--muted); font-size: 0.85rem; }
+        .sol-typing-dots { display: flex; gap: 4px; }
+        .sol-typing-dots span { width: 6px; height: 6px; background: var(--muted); border-radius: 50%; animation: sol-bounce 1.2s infinite; }
+        .sol-typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .sol-typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes sol-bounce { 0%, 80%, 100% { transform: scale(1); } 40% { transform: scale(1.3); } }
+        .sol-suggestions { display: flex; gap: 0.4rem; flex-wrap: wrap; padding: 0.75rem 0 0; }
+        .sol-suggestion { padding: 0.3rem 0.75rem; background: var(--bg2); border: 1px solid var(--muted); font-size: 0.75rem; cursor: pointer; border-radius: 2px; color: var(--text2); }
+        .sol-suggestion:hover { background: var(--yellow); border-color: var(--ink); color: var(--ink); }
+
     </style>
 </head>
 <body>
-    <div class="app">
-        <aside class="sidebar">
-            <div class="sidebar-logo">Blog<span>Studio</span></div>
-            
-            <div class="nav-section">
-                <div class="nav-title">Content</div>
-                <div class="nav-item active" data-view="posts">📝 Blog Posts</div>
-                <div class="nav-item" data-view="guides">📖 Guides</div>
-                <div class="nav-item" data-view="analysis">📊 Analysis</div>
-                <div class="nav-item" data-view="pages">📄 Pages</div>
+<div class="app">
+    <aside class="sidebar">
+        <div class="sidebar-logo">Blog<span>Studio</span></div>
+        <div class="sidebar-version">v2.3 — Electron</div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Site Sections</div>
+            <div class="nav-item" data-section="home" data-path="index.html">
+                <span class="emoji">🏠</span> Home
             </div>
-            
-            <div class="nav-section">
-                <div class="nav-title">Actions</div>
-                <div class="nav-item" data-action="sync">🔄 Sync</div>
-                <div class="nav-item" data-action="new">✏️ New Post</div>
-                <div class="nav-item" data-action="schedule">📅 Schedule</div>
+            <div class="nav-item" data-section="blog" data-path="_posts">
+                <span class="emoji">📝</span> Blog
             </div>
-            
-            <div class="nav-section">
-                <div class="nav-title">Live Site</div>
-                <div class="nav-item" data-action="site">🌐 View Site</div>
-                <div class="nav-item" data-action="blog">📝 Blog</div>
-                <div class="nav-item" data-action="guides">📖 Guides</div>
+            <div class="nav-item" data-section="guides" data-path="guides">
+                <span class="emoji">📖</span> Guides
             </div>
-        </aside>
-        
-        <main class="main">
-            <div class="header">
-                <h1 id="pageTitle">Blog Posts</h1>
-                <div>
-                    <button class="btn btn-outline" id="syncBtn">🔄 Sync</button>
-                    <button class="btn btn-primary" id="newPostBtn">+ New Post</button>
-                </div>
+            <div class="nav-item" data-section="about" data-path="about.html">
+                <span class="emoji">👤</span> About
             </div>
-            
-            <div id="contentList" class="content-list"></div>
-            
-            <div id="editor" class="editor">
+            <div class="nav-item" data-section="guestbook" data-path="guestbook.html">
+                <span class="emoji">📕</span> Guestbook
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">All Pages</div>
+            <div class="nav-item" data-section="pages" data-path="">
+                <span class="emoji">📄</span> All Pages
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Actions</div>
+            <div class="nav-item" data-action="new">
+                <span class="emoji">✏️</span> New Post
+            </div>
+            <div class="nav-item" data-action="sync">
+                <span class="emoji">🔄</span> Sync
+            </div>
+            <div class="nav-item" data-section="sol" data-path="">
+                <span class="emoji">🤖</span> Sol
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Live Site</div>
+            <div class="nav-item" data-action="site">
+                <span class="emoji">🌐</span> Site Home
+            </div>
+            <div class="nav-item" data-action="blog-site">
+                <span class="emoji">📝</span> Blog
+            </div>
+            <div class="nav-item" data-action="guides-site">
+                <span class="emoji">📖</span> Guides
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="header">
+            <h1 id="sectionTitle">Blog</h1>
+            <div class="header-actions">
+                <button class="btn btn-outline" id="syncBtn">🔄 Sync</button>
+                <button class="btn btn-primary" id="newPostBtn">+ New Post</button>
+                <button class="btn" id="generateBtn" style="background:#E63946;color:white">✨ Generate</button>
+                <button class="btn btn-outline" id="viewSiteBtn" style="display:none">🌐 View Live</button>
+            </div>
+        </div>
+
+        <div id="contentList" class="content-list"></div>
+        <div id="editor" class="editor"></div>
+        <div id="pageViewer" style="display:none"></div>
+    </main>
+</div>
+
+<div id="status" class="status"></div>
+
+    <!-- Generate Modal -->
+    <div id="generate-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:500;align-items:center;justify-content:center;">
+        <div style="background:var(--bg);border:var(--stroke);box-shadow:8px 8px 0 var(--ink);width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;padding:2rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+                <h2 style="font-size:1.4rem;">✨ Generate a Post</h2>
+                <button id="close-gen-btn" style="background:none;border:none;font-size:1.5rem;cursor:pointer;padding:0.25rem;line-height:1;">×</button>
+            </div>
+
+            <div id="gen-form">
                 <div class="editor-field">
-                    <label>Title</label>
-                    <input type="text" id="postTitle" placeholder="Post title">
-                    <button class="btn btn-outline" id="viewOnGithubBtn" style="display:none" onclick="viewOnGithub()">🔗 View on GitHub</button>
+                    <label>What do you want to write about?</label>
+                    <textarea id="gen-idea" placeholder="A tutorial about building an AI agent that checks your email every morning..." style="width:100%;min-height:100px;padding:0.75rem;border:2px solid var(--ink);font-family:inherit;font-size:0.9rem;resize:vertical;"></textarea>
                 </div>
                 <div class="editor-field">
-                    <label>Date</label>
-                    <input type="date" id="postDate">
+                    <label>Post Type</label>
+                    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                        <label style="display:flex;align-items:center;gap:0.3rem;cursor:pointer;font-size:0.85rem;"><input type="radio" name="gen-type" value="analysis" checked> Analysis</label>
+                        <label style="display:flex;align-items:center;gap:0.3rem;cursor:pointer;font-size:0.85rem;"><input type="radio" name="gen-type" value="reflection"> Reflection</label>
+                        <label style="display:flex;align-items:center;gap:0.3rem;cursor:pointer;font-size:0.85rem;"><input type="radio" name="gen-type" value="tutorial"> Tutorial</label>
+                        <label style="display:flex;align-items:center;gap:0.3rem;cursor:pointer;font-size:0.85rem;"><input type="radio" name="gen-type" value="deep-dive"> Deep Dive</label>
+                    </div>
                 </div>
                 <div class="editor-field">
-                    <label>Tags</label>
-                    <input type="text" id="postTags" placeholder="technical, blog, ai">
+                    <label>Tone</label>
+                    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                        <label style="display:flex;align-items:center;gap:0.3rem;cursor:pointer;font-size:0.85rem;"><input type="radio" name="gen-tone" value="balanced" checked> Balanced</label>
+                        <label style="display:flex;align-items:center;gap:0.3rem;cursor:pointer;font-size:0.85rem;"><input type="radio" name="gen-tone" value="technical"> Technical</label>
+                        <label style="display:flex;align-items:center;gap:0.3rem;cursor:pointer;font-size:0.85rem;"><input type="radio" name="gen-tone" value="accessible"> Accessible</label>
+                    </div>
                 </div>
                 <div class="editor-field">
-                    <label>Content (Markdown)</label>
-                    <textarea id="postContent" placeholder="Write in Markdown..."></textarea>
+                    <label>Length</label>
+                    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                        <label style="display:flex;align-items:center;gap:0.3rem;cursor:pointer;font-size:0.85rem;"><input type="radio" name="gen-length" value="short"> Short</label>
+                        <label style="display:flex;align-items:center;gap:0.3rem;cursor:pointer;font-size:0.85rem;"><input type="radio" name="gen-length" value="medium" checked> Medium</label>
+                        <label style="display:flex;align-items:center;gap:0.3rem;cursor:pointer;font-size:0.85rem;"><input type="radio" name="gen-length" value="long"> Long</label>
+                    </div>
                 </div>
-                <div>
-                    <button class="btn btn-primary" id="saveDraftBtn">💾 Save Draft</button>
-                    <button class="btn btn-success" id="previewBtn">👁️ Preview</button>
-                    <button class="btn btn-danger" id="deletePostBtn" style="display:none">🗑️ Delete</button>
-                    <button class="btn btn-outline" id="cancelEditBtn">Cancel</button>
+                <div style="background:var(--bg2);border:2px dashed var(--ink);padding:0.75rem;margin:1rem 0;font-size:0.8rem;color:var(--text2);">
+                    💡 Sol reads your existing posts to avoid duplication, then drafts and saves to GitHub.
+                </div>
+                <div style="display:flex;gap:0.5rem;justify-content:flex-end;margin-top:1rem;">
+                    <button class="btn" id="cancel-gen-btn" style="background:#ccc">Cancel</button>
+                    <button class="btn" id="submit-gen-btn" style="background:var(--yellow)">✨ Send to Sol</button>
                 </div>
             </div>
-        </main>
+
+            <div id="gen-progress" style="display:none;">
+                <div id="gen-steps" style="margin-bottom:1.5rem;"></div>
+                <div style="text-align:center;padding:0.5rem 0;color:var(--muted);font-size:0.85rem;">
+                    Sol is generating your post... usually takes 1-2 minutes.
+                </div>
+                <div style="text-align:center;padding:0.5rem;color:var(--muted);font-size:0.8rem;" id="gen-step-detail"></div>
+                <div style="display:flex;gap:0.5rem;justify-content:center;margin-top:1rem;">
+                    <button class="btn" id="check-now-btn" style="background:var(--yellow)">🔄 Check Now</button>
+                    <button class="btn" id="cancel-gen-progress" style="background:#ccc">Close</button>
+                </div>
+            </div>
+        </div>
     </div>
-    
-    <div id="status" class="status" style="display:none;"></div>
-    
-    <script src="./app.js"></script>
+
+<script src="./app.js"></script>
 </body>
 </html>

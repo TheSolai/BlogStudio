@@ -346,6 +346,7 @@ def make_html(token):
     }}
     
     // ── Content Loader ──
+    let _currentType = 'posts';
     async function loadContent(type) {{
         const list = document.getElementById('contentList');
         const editor = document.getElementById('editor');
@@ -356,20 +357,48 @@ def make_html(token):
         list.style.display = 'flex';
         currentView.type = type;
         currentView.item = null;
+        _currentType = type;
         
         list.innerHTML = '<div class="loading"><div class="spinner">📂</div>Loading...</div>';
         
         const pathMap = {{ posts: '_posts', guides: 'guides', pages: '' }};
+        const typeLabel = type === 'posts' ? 'blog posts' : type === 'guides' ? 'guides' : 'pages';
         const filterFn = type === 'posts' ? f => f.name.endsWith('.md')
                     : type === 'guides' ? f => f.name.endsWith('.html')
                     : f => f.name.endsWith('.html') || f.name.endsWith('.md');
         
         try {{
             const data = await githubGet(pathMap[type]);
-            const items = Array.isArray(data) ? data.filter(filterFn) : [];
+            let items = Array.isArray(data) ? data.filter(filterFn) : [];
+            
+            // Sort by date descending (newest first) — parse date from filename
+            items.sort((a, b) => {{
+                const da = a.name.match(/^(\d{{4}}-\d{{2}}-\d{{2}})/);
+                const db = b.name.match(/^(\d{{4}}-\d{{2}}-\d{{2}})/);
+                if (da && db) return db[1].localeCompare(da[1]);  // desc
+                if (da) return -1;
+                if (db) return 1;
+                return b.name.localeCompare(a.name);
+            }});
             
             if (items.length === 0) {{
-                list.innerHTML = '<div class="empty">No {0} found. <span class="nav-item" data-action="new" style="display:inline;cursor:pointer;color:#E63946">Create one →</span></div>';
+                list.innerHTML = `<div class="empty">
+                    <p style="margin-bottom:1rem;font-size:1.1rem">No ${typeLabel} yet.</p>
+                    <span class="btn btn-primary" id="emptyNewBtn" style="cursor:pointer">✏️ Write one now</span>
+                </div>`;
+                document.getElementById('emptyNewBtn').addEventListener('click', () => {{
+                    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                    document.getElementById('pageTitle').textContent = 'New Post';
+                    document.getElementById('contentList').style.display = 'none';
+                    document.getElementById('editor').classList.add('active');
+                    document.getElementById('publishBtn').style.display = 'inline-block';
+                    document.getElementById('postTitle').value = '';
+                    document.getElementById('postDate').value = new Date().toISOString().split('T')[0];
+                    document.getElementById('postTags').value = 'blog';
+                    document.getElementById('postContent').value = '';
+                    document.getElementById('postPreview').innerHTML = '<p style="color:#888">Start writing to see preview...</p>';
+                    currentView.item = null;
+                }});
                 return;
             }}
             
@@ -379,9 +408,9 @@ def make_html(token):
                 const date = dateMatch ? dateMatch[1] : 'Unknown';
                 const slug = name.replace(/\.(md|html)$/, '').replace(/^\d{{4}}-\d{{2}-\d{{2}}-/, '');
                 const displayName = slug.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());
-                return `<div class="content-card" data-path="${{item.path}}" data-name="${{name}}">
-                    <h3><a href="#">${{displayName}}</a></h3>
-                    <div class="content-meta">${{date}}</div>
+                return `<div class="content-card" data-path="${item.path}" data-name="${name}">
+                    <h3><a href="#">${displayName}</a></h3>
+                    <div class="content-meta">${date}</div>
                 </div>`;
             }}).join('');
             
@@ -393,7 +422,11 @@ def make_html(token):
             }});
             
         }} catch(e) {{
-            list.innerHTML = '<div class="error-state">Error loading: ' + e.message + '</div>';
+            list.innerHTML = `<div class="error-state">
+                <p style="margin-bottom:1rem">Failed to load: ${e.message}</p>
+                <span class="btn btn-primary" id="retryLoadBtn" style="cursor:pointer">🔄 Try again</span>
+            </div>`;
+            document.getElementById('retryLoadBtn').addEventListener('click', () => loadContent(_currentType));
         }}
     }}
     
@@ -450,20 +483,20 @@ def make_html(token):
         }}
         
         const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-        const filename = currentView.item ? currentView.item.name : `${{date}}-${{slug}}.md`;
-        const path = currentView.item ? currentView.item.path : `_posts/${{filename}}`;
+        const filename = currentView.item ? currentView.item.name : `${date}-${slug}.md`;
+        const path = currentView.item ? currentView.item.path : `_posts/${filename}`;
         
         const content = `---
-title: "${{title}}"
-date: ${{date}}
+title: "${title}"
+date: ${date}
 description: 
-tags: ${{tags || 'blog'}}
+tags: ${tags || 'blog'}
 ---
 
-${{body}}`;
+${body}`;
         
         showStatus('Publishing...');
-        const result = await githubPut(path, content, `Publish: ${{title}}`);
+        const result = await githubPut(path, content, `Publish: ${title}`);
         if (result.error) {{
             showStatus('Failed: ' + result.message, 'error');
         }} else {{
